@@ -14,9 +14,8 @@ HADevice device;
 HAMqtt HAmqtt(clientHA, device);
 
 byte
-    mac[6],
     mqttRetryTimes = 0;
-
+String apSSID;
 unsigned long lastMqttRetryTime = 0; // mqtt重连时间间隔
 
 HASwitch switch1("mySwitch1"); // 输出控制
@@ -75,9 +74,9 @@ void HA_init(PMBus *psu)
         Serial.println("MQTT Server IP is empty");
         return;
     }
-
+    byte mac[6];
     WiFi.macAddress(mac);
-    String apSSID = String("PSU_") + byteToHexString(mac[3]) + byteToHexString(mac[4]) + byteToHexString(mac[5]);
+    apSSID = String("PSU_") + byteToHexString(mac[3]) + byteToHexString(mac[4]) + byteToHexString(mac[5]);
 
     device.setUniqueId(mac, sizeof(mac));
     device.setName((const char *)apSSID.c_str());
@@ -239,4 +238,5 @@ void HA_tick(PMBus *psu)
     HA_setState(powerOn);
 
     uptimeSensor1.setValue(static_cast<int32_t>(psu->total_power_on/1000));
+
 }
